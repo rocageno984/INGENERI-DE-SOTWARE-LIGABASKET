@@ -289,4 +289,13 @@ Basquet
   - `app/views/players/index.php`: añade las columnas `PTS` (puntos totales) y `PPP` (promedio por partido).
   - `app/controllers/Stats.php` y `app/views/stats/index.php`: incorporan la pestaña **Máximos Anotadores** con tabla de posiciones individual (`PJ`, `MÁX`, `PPP`, `PTS`).
 
+### Issue #3: Ver la página de un equipo
+- **Base de datos:** no requiere cambios en el esquema (reutiliza `equipos`, `jugadores`, `partidos` y `puntos_jugadores`).
+- **Capa de datos y controlador:**
+  - `app/models/Partido.php`: añade `getMatchesByTeam($teamId)` para obtener todos los encuentros de un equipo como local o visitante.
+  - `app/controllers/Teams.php` (`show($id)`): ruta pública `/teams/show/{id}` que reúne datos del equipo, posición y métricas de tabla (`PJ`, `PG`, `PP`, `PF`, `PC`, `DIF`, `PTS`), racha de los últimos 5 partidos finalizados, plantilla completa con puntos por jugador (destacando al líder anotador), próximos partidos y resultados con anotadores.
+- **Vistas e integración:**
+  - `app/views/teams/show.php`: perfil completo del equipo en un solo lugar, incluyendo modal de táctica pública y accesos rápidos de administración solo para usuarios `admin`.
+  - `app/views/teams/index.php`, `players/index.php`, `matches/match_card.php` y `stats/index.php`: convierten los nombres y tarjetas de equipos en enlaces directos a `/teams/show/{id}`.
+
 ---

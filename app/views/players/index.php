@@ -44,7 +44,11 @@
                                 </div>
                             </div>
                         </td>
-                        <td><span class="badge"><?php echo htmlspecialchars($player->nombre_equipo); ?></span></td>
+                        <td>
+                            <a href="<?php echo URL_BASE; ?>teams/show/<?php echo (int)$player->id_equipo; ?>" class="badge badge-link" title="Ver página del equipo">
+                                <?php echo htmlspecialchars($player->nombre_equipo); ?>
+                            </a>
+                        </td>
                         <td><?php echo htmlspecialchars($player->posicion); ?></td>
                         <td><span class="player-number"><?php echo (int)$player->numero_camiseta; ?></span></td>
                         <td class="text-center"><span class="player-points"><?php echo (int)($player->total_puntos ?? 0); ?></span></td>
@@ -125,6 +129,11 @@
         padding: 4px 10px;
         border-radius: 6px;
         font-size: 0.85rem;
+        display: inline-block;
+    }
+    .badge-link:hover {
+        background: rgba(244, 121, 32, 0.16);
+        color: var(--primary);
     }
     .player-number {
         font-weight: 800;

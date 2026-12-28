@@ -15,7 +15,9 @@
         ?>
         <div class="team-side local <?php echo $localWinner ? 'winner' : ''; ?>">
             <div class="team-meta">
-                <span class="team-name"><?php echo $match->equipo_local; ?></span>
+                <a href="<?php echo URL_BASE; ?>teams/show/<?php echo (int)$match->id_equipo_local; ?>" class="team-name team-name-link">
+                    <?php echo htmlspecialchars($match->equipo_local); ?>
+                </a>
                 <?php if($localWinner): ?>
                     <span class="winner-label"><i class="fas fa-crown"></i> GANADOR</span>
                 <?php endif; ?>
@@ -28,7 +30,9 @@
         <div class="team-side visitor <?php echo $visitorWinner ? 'winner' : ''; ?>">
             <span class="team-score"><?php echo $match->puntos_visitante; ?></span>
             <div class="team-meta">
-                <span class="team-name"><?php echo $match->equipo_visitante; ?></span>
+                <a href="<?php echo URL_BASE; ?>teams/show/<?php echo (int)$match->id_equipo_visitante; ?>" class="team-name team-name-link">
+                    <?php echo htmlspecialchars($match->equipo_visitante); ?>
+                </a>
                 <?php if($visitorWinner): ?>
                     <span class="winner-label">GANADOR <i class="fas fa-crown"></i></span>
                 <?php endif; ?>
@@ -171,6 +175,10 @@
     .team-name {
         font-weight: 700;
         font-size: 1.1rem;
+    }
+    .team-name-link:hover {
+        color: var(--primary);
+        text-decoration: underline;
     }
     
     .winner-label {

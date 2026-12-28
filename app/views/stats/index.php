@@ -38,7 +38,9 @@
                             <td class="team">
                                 <div class="team-info">
                                     <span class="team-icon"><i class="fas fa-basketball-ball"></i></span>
-                                    <strong><?php echo $row->nombre; ?></strong>
+                                    <a href="<?php echo URL_BASE; ?>teams/show/<?php echo (int)$row->id; ?>" class="team-link">
+                                        <strong><?php echo htmlspecialchars($row->nombre); ?></strong>
+                                    </a>
                                 </div>
                             </td>
                             <td class="stat"><?php echo $row->PJ; ?></td>
@@ -234,7 +236,9 @@
                                     </div>
                                 </td>
                                 <td class="team">
-                                    <span class="team-chip"><?php echo htmlspecialchars($scorer->nombre_equipo); ?></span>
+                                    <a href="<?php echo URL_BASE; ?>teams/show/<?php echo (int)$scorer->id_equipo; ?>" class="team-chip team-chip-link">
+                                        <?php echo htmlspecialchars($scorer->nombre_equipo); ?>
+                                    </a>
                                 </td>
                                 <td class="stat"><?php echo (int)$scorer->partidos_jugados; ?></td>
                                 <td class="stat pf"><?php echo (int)$scorer->max_puntos; ?></td>
@@ -318,6 +322,14 @@ function openTab(evt, tabName) {
         padding: 4px 10px;
         border-radius: 6px;
         font-size: 0.85rem;
+        display: inline-block;
+    }
+    .team-link:hover strong,
+    .team-chip-link:hover {
+        color: var(--primary);
+    }
+    .team-chip-link:hover {
+        background: rgba(244, 121, 32, 0.14);
     }
     .empty-state {
         text-align: center;

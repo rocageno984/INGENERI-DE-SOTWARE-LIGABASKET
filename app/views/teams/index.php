@@ -22,12 +22,14 @@
     <?php else: ?>
         <?php foreach($data['teams'] as $team): ?>
             <div class="team-card">
-                <div class="team-logo">
-                    <i class="fas fa-basketball-ball"></i>
-                </div>
-                <h3><?php echo $team->nombre; ?></h3>
-                <p><strong>Ciudad:</strong> <?php echo $team->ciudad; ?></p>
-                <p><strong>Entrenador:</strong> <?php echo $team->nombre_entrenador ?: 'No asignado'; ?></p>
+                <a href="<?php echo URL_BASE; ?>teams/show/<?php echo (int)$team->id; ?>" class="team-card-link-head" title="Ver página del equipo">
+                    <div class="team-logo">
+                        <i class="fas fa-basketball-ball"></i>
+                    </div>
+                    <h3><?php echo htmlspecialchars($team->nombre); ?></h3>
+                </a>
+                <p><strong>Ciudad:</strong> <?php echo htmlspecialchars($team->ciudad); ?></p>
+                <p><strong>Entrenador:</strong> <?php echo htmlspecialchars($team->nombre_entrenador ?: 'No asignado'); ?></p>
                 
                 <div class="team-players-mini">
                     <div class="mini-header">
@@ -50,13 +52,20 @@
                                 </li>
                             <?php endforeach; ?>
                             <?php if(count($team->players) > 5): ?>
-                                <li class="more-players">+<?php echo count($team->players) - 5; ?> más</li>
+                                <li class="more-players">
+                                    <a href="<?php echo URL_BASE; ?>teams/show/<?php echo (int)$team->id; ?>">
+                                        +<?php echo count($team->players) - 5; ?> más &rarr; Ver plantel completo
+                                    </a>
+                                </li>
                             <?php endif; ?>
                         </ul>
                     <?php endif; ?>
                 </div>
                 
                 <div class="team-actions">
+                    <a href="<?php echo URL_BASE; ?>teams/show/<?php echo (int)$team->id; ?>" class="btn-icon btn-view-team" title="Ver página del equipo">
+                        <i class="fas fa-eye"></i>
+                    </a>
                     <button type="button" class="btn-icon btn-tactic" title="Ver Táctica" 
                             onclick='openTacticsModal(<?php echo json_encode($team->nombre); ?>, <?php echo json_encode($team->players); ?>)'>
                         <i class="fas fa-chalkboard-teacher"></i>
@@ -211,6 +220,22 @@ window.onclick = function(event) {
     .team-card h3 {
         font-size: 1.4rem;
         margin-bottom: 10px;
+    }
+    .team-card-link-head {
+        display: block;
+    }
+    .team-card-link-head:hover h3 {
+        color: var(--primary);
+    }
+    .more-players a {
+        color: var(--primary);
+    }
+    .more-players a:hover {
+        text-decoration: underline;
+    }
+    .btn-view-team {
+        color: var(--primary);
+        background: rgba(244, 121, 32, 0.12);
     }
     .team-card p {
         color: var(--text-muted);
