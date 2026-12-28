@@ -30,10 +30,32 @@ class Matches extends Controller {
             }
         }
 
+        // Calendar month/year navigation parameters (month 1-12, year 2000-2100)
+        $calendarMonth = isset($_GET['month']) && ctype_digit((string)$_GET['month']) ? (int)$_GET['month'] : (int)date('n');
+        $calendarYear = isset($_GET['year']) && ctype_digit((string)$_GET['year']) ? (int)$_GET['year'] : (int)date('Y');
+
+        if ($calendarMonth < 1 || $calendarMonth > 12) {
+            $calendarMonth = (int)date('n');
+        }
+        if ($calendarYear < 2000 || $calendarYear > 2100) {
+            $calendarYear = (int)date('Y');
+        }
+
+        $activeTab = 'upcoming';
+        if (isset($_GET['tab']) && in_array($_GET['tab'], ['upcoming', 'past', 'calendar_view'], true)) {
+            $activeTab = $_GET['tab'];
+        } elseif (isset($_GET['month']) || isset($_GET['year'])) {
+            $activeTab = 'calendar_view';
+        }
+
         $data = [
             'title' => 'Calendario de Partidos',
             'upcomingMatches' => array_reverse($upcomingMatches), // Show soonest first
             'pastMatches' => $pastMatches, // Show recent first
+            'allMatches' => $allMatches,
+            'calendarMonth' => $calendarMonth,
+            'calendarYear' => $calendarYear,
+            'activeTab' => $activeTab,
             'active' => 'matches'
         ];
 
