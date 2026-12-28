@@ -4,7 +4,12 @@
 
 <div class="form-container">
     <div class="form-card">
-        <a href="<?php echo URL_BASE; ?>matches" class="btn-back"><i class="fas fa-arrow-left"></i> Volver</a>
+        <div class="form-card-top">
+            <a href="<?php echo URL_BASE; ?>matches" class="btn-back"><i class="fas fa-arrow-left"></i> Volver</a>
+            <a href="<?php echo URL_BASE; ?>matches/points/<?php echo (int)$data['id']; ?>" class="btn-points-link">
+                <i class="fas fa-basketball-ball"></i> Registrar puntos por jugador
+            </a>
+        </div>
         <h2><?php echo $data['title']; ?></h2>
         
         <form action="<?php echo URL_BASE; ?>matches/edit/<?php echo $data['id']; ?>" method="POST">
@@ -78,7 +83,10 @@
     .form-container { display: flex; justify-content: center; padding: 40px 0; }
     .form-card { background: var(--surface); padding: 40px; border-radius: var(--radius); width: 100%; max-width: 700px; border: 1px solid rgba(255,255,255,0.05); }
     .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-    .btn-back { display: inline-flex; align-items: center; gap: 8px; color: var(--text-muted); margin-bottom: 20px; font-size: 0.9rem; }
+    .form-card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; gap: 12px; flex-wrap: wrap; }
+    .btn-back { display: inline-flex; align-items: center; gap: 8px; color: var(--text-muted); font-size: 0.9rem; }
+    .btn-points-link { display: inline-flex; align-items: center; gap: 8px; color: var(--primary); font-size: 0.85rem; font-weight: 600; background: rgba(244, 121, 32, 0.12); padding: 6px 12px; border-radius: 8px; }
+    .btn-points-link:hover { background: var(--primary); color: white; }
     .form-group { margin-bottom: 20px; }
     .form-group label { display: block; margin-bottom: 8px; font-size: 0.9rem; color: var(--text-muted); }
     .form-group input, .form-group select { width: 100%; padding: 12px 15px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; color: white; font-family: inherit; outline: none; }

@@ -10,6 +10,7 @@
 <div class="stats-tabs">
     <button class="tab-btn active" onclick="openTab(event, 'standings')">Tabla de Posiciones</button>
     <button class="tab-btn" onclick="openTab(event, 'playoffs')">Árbol de Play-offs</button>
+    <button class="tab-btn" onclick="openTab(event, 'scorers')"><i class="fas fa-medal"></i> Máximos Anotadores</button>
 </div>
 
 <!-- Tab Content: Standings -->
@@ -184,6 +185,70 @@
     </div>
 </div>
 
+<!-- Tab Content: Top Scorers -->
+<div id="scorers" class="tab-content">
+    <div class="stats-container">
+        <?php if(empty($data['topScorers'])): ?>
+            <div class="empty-state">
+                <i class="fas fa-basketball-ball"></i>
+                <p>Todavía no se han registrado puntos individuales por jugador.</p>
+                <?php if(isAdmin()): ?>
+                    <a href="<?php echo URL_BASE; ?>matches" class="btn btn-primary" style="margin-top: 15px;">
+                        <i class="fas fa-plus"></i> Registrar Puntos en Partidos
+                    </a>
+                <?php endif; ?>
+            </div>
+        <?php else: ?>
+            <div class="table-responsive">
+                <table class="standings-table">
+                    <thead>
+                        <tr>
+                            <th class="pos">Pos</th>
+                            <th class="team">Jugador</th>
+                            <th class="team">Equipo</th>
+                            <th class="stat">PJ</th>
+                            <th class="stat pf">MÁX</th>
+                            <th class="stat pc">PPP</th>
+                            <th class="stat pts">PTS</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach($data['topScorers'] as $index => $scorer): ?>
+                            <?php
+                                $rankClass = '';
+                                if ($index === 0) $rankClass = 'rank-gold';
+                                elseif ($index === 1) $rankClass = 'rank-silver';
+                                elseif ($index === 2) $rankClass = 'rank-bronze';
+                            ?>
+                            <tr>
+                                <td class="pos">
+                                    <span class="rank-badge <?php echo $rankClass; ?>"><?php echo $index + 1; ?></span>
+                                </td>
+                                <td class="team">
+                                    <div class="team-info">
+                                        <span class="scorer-jersey">#<?php echo (int)$scorer->numero_camiseta; ?></span>
+                                        <div>
+                                            <strong><?php echo htmlspecialchars($scorer->nombre . ' ' . $scorer->apellido); ?></strong>
+                                            <div class="scorer-pos-sub"><?php echo htmlspecialchars($scorer->posicion); ?></div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="team">
+                                    <span class="team-chip"><?php echo htmlspecialchars($scorer->nombre_equipo); ?></span>
+                                </td>
+                                <td class="stat"><?php echo (int)$scorer->partidos_jugados; ?></td>
+                                <td class="stat pf"><?php echo (int)$scorer->max_puntos; ?></td>
+                                <td class="stat pc"><?php echo number_format((float)$scorer->promedio_puntos, 1); ?></td>
+                                <td class="stat pts-total"><?php echo (int)$scorer->total_puntos; ?></td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        <?php endif; ?>
+    </div>
+</div>
+
 <script>
 function openTab(evt, tabName) {
     var i, tabcontent, tablinks;
@@ -200,7 +265,7 @@ function openTab(evt, tabName) {
     .page-header { margin-bottom: 30px; }
     .page-header h1 i { color: var(--primary); margin-right: 15px; }
     
-    .stats-tabs { display: flex; gap: 10px; margin-bottom: 30px; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 10px; }
+    .stats-tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 30px; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 10px; }
     .tab-btn { background: none; border: none; color: var(--text-muted); padding: 12px 25px; font-weight: 600; cursor: pointer; border-radius: 8px; transition: 0.3s; }
     .tab-btn.active { background: var(--primary); color: white; }
     .tab-content { display: none; }
@@ -218,6 +283,53 @@ function openTab(evt, tabName) {
     .pts-total { color: var(--primary); font-weight: 800; font-size: 1.1rem; }
     .plus { color: var(--success); }
     .minus { color: var(--danger); }
+
+    .rank-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        font-weight: 800;
+        font-size: 0.85rem;
+        background: rgba(255,255,255,0.05);
+        color: var(--text-muted);
+    }
+    .rank-badge.rank-gold { background: rgba(241, 196, 15, 0.2); color: #f1c40f; border: 1px solid rgba(241, 196, 15, 0.5); }
+    .rank-badge.rank-silver { background: rgba(203, 213, 225, 0.2); color: #e2e8f0; border: 1px solid rgba(203, 213, 225, 0.45); }
+    .rank-badge.rank-bronze { background: rgba(244, 121, 32, 0.2); color: var(--primary); border: 1px solid rgba(244, 121, 32, 0.45); }
+    .scorer-jersey {
+        background: rgba(244, 121, 32, 0.14);
+        color: var(--primary);
+        font-weight: 800;
+        font-size: 0.78rem;
+        padding: 4px 8px;
+        border-radius: 8px;
+        min-width: 38px;
+        text-align: center;
+    }
+    .scorer-pos-sub {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+    }
+    .team-chip {
+        background: rgba(255,255,255,0.05);
+        padding: 4px 10px;
+        border-radius: 6px;
+        font-size: 0.85rem;
+    }
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: var(--text-muted);
+    }
+    .empty-state i {
+        font-size: 3rem;
+        opacity: 0.2;
+        margin-bottom: 15px;
+        display: block;
+    }
 
     /* Bracket Tree Styles */
     .bracket-container { overflow-x: auto; padding: 20px 0; }

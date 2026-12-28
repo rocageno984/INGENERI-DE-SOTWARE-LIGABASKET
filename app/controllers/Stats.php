@@ -27,10 +27,15 @@ class Stats extends Controller {
             }
         }
 
+        // Load player top scorers ranking
+        $playerStatsModel = $this->model('PlayerStats');
+        $topScorers = $playerStatsModel->getTopScorers(30);
+
         $data = [
             'title' => 'Estadísticas y Play-offs',
             'standings' => $standings,
             'bracket' => $bracket,
+            'topScorers' => $topScorers,
             'totalTeams' => count($standings),
             'active' => 'stats'
         ];

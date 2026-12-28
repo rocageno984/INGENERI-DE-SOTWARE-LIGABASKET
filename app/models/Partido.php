@@ -42,6 +42,18 @@ class Partido {
         return $this->db->single();
     }
 
+    public function getMatchWithTeamsById($id) {
+        $this->db->query('SELECT p.*,
+                          t1.nombre as equipo_local,
+                          t2.nombre as equipo_visitante
+                          FROM partidos p
+                          JOIN equipos t1 ON p.id_equipo_local = t1.id
+                          JOIN equipos t2 ON p.id_equipo_visitante = t2.id
+                          WHERE p.id = :id');
+        $this->db->bind(':id', (int)$id, PDO::PARAM_INT);
+        return $this->db->single();
+    }
+
     public function updateMatch($data) {
         $this->db->query('UPDATE partidos 
                           SET id_equipo_local = :id_equipo_local, 

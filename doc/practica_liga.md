@@ -220,8 +220,10 @@ Basquet
 |   |       url_helper.php     # Redirecciones y manejo de URLs
 |   |
 |   +---models              # Interacción directa con la base de datos
-|   |       Match.php       # Consultas relacionadas con partidos
-|   |       Player.php      # Consultas relacionadas con jugadores
+|   |       Match.php       # Consultas relacionadas con partidos (renombrado a Partido.php)
+|   |       Partido.php     # Consultas relacionadas con partidos
+|   |       Player.php      # Consultas relacionadas con jugadores y sus acumulados
+|   |       PlayerStats.php # Registro de puntos por jugador y ranking de anotadores
 |   |       Team.php        # Lógica de puntos y tabla de posiciones
 |   |       User.php        # Validación y persistencia de usuarios
 |   |
@@ -238,6 +240,7 @@ Basquet
 |       db.sql              # Estructura inicial de tablas
 |       cambios.sql         # Registro de modificaciones en el esquema
 |       issue_1_roles.sql   # Migración Issue #1: roles de usuario y cuenta admin
+|       issue_2_puntos_jugador.sql # Migración Issue #2: tabla puntos_jugadores
 |
 +---doc                     # Documentación técnica del proyecto
 |       practica_liga.md    # Este archivo de documentación maestra
@@ -272,5 +275,18 @@ Basquet
 - **Controladores y vistas protegidas:**
   - `Teams.php`, `Players.php` y `Matches.php`: reemplazan la validación básica de sesión en `add`, `edit` y `delete` por `requireAdmin(...)`, impidiendo modificaciones incluso escribiendo la URL o enviando `POST` directo.
   - `navbar.php`, `footer.php`, `teams/index.php`, `players/index.php`, `matches/index.php` y `matches/match_card.php`: muestran insignia de rol (`Admin` / `Usuario`), alertas globales de acceso denegado y restringen los botones CRUD solo al rol `admin` (manteniendo visible la consulta pública y la vista táctica).
+
+### Issue #2: Registrar puntos por jugador
+- **Base de datos ([`database/issue_2_puntos_jugador.sql`](../database/issue_2_puntos_jugador.sql)):** crea la tabla relacional `puntos_jugadores` (`id_partido`, `id_jugador`, `puntos`) con clave única por `(id_partido, id_jugador)`, llaves foráneas con `ON DELETE CASCADE` y restricción `CHECK (puntos >= 0)`.
+- **Capa de datos:**
+  - `app/core/Database.php`: agrega soporte para transacciones (`beginTransaction()`, `commit()`, `rollBack()`).
+  - `app/models/PlayerStats.php`: gestiona la lectura y guardado atómico de puntos por partido (con sincronización opcional del marcador total), consulta agrupada de anotadores sin N+1 y ranking de máximos anotadores.
+  - `app/models/Player.php` y `app/models/Partido.php`: calculan `total_puntos`, `partidos_registrados`, `promedio_puntos` y `max_puntos` por jugador (excluyendo partidos cancelados) y añaden `getMatchWithTeamsById($id)`.
+- **Controladores y vistas:**
+  - `app/controllers/Matches.php` (`points($id)`): ruta protegida con `requireAdmin('matches')` que valida que cada jugador pertenezca a los equipos del partido y que los puntos sean enteros `>= 0`.
+  - `app/views/matches/points.php`: planilla de anotación por equipo con botones rápidos (`-1`, `+1`, `+2`, `+3`), sumatoria en tiempo real y opción para actualizar automáticamente el marcador del partido.
+  - `app/views/matches/match_card.php` y `edit.php`: muestran el desglose de anotadores por partido (destacando al máximo anotador) y el acceso directo **Puntos** para administradores.
+  - `app/views/players/index.php`: añade las columnas `PTS` (puntos totales) y `PPP` (promedio por partido).
+  - `app/controllers/Stats.php` y `app/views/stats/index.php`: incorporan la pestaña **Máximos Anotadores** con tabla de posiciones individual (`PJ`, `MÁX`, `PPP`, `PTS`).
 
 ---
