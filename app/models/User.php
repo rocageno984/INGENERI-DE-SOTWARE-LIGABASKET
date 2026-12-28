@@ -7,13 +7,14 @@ class User {
         $this->db = new Database;
     }
 
-    // Register user
+    // Register user (always defaults to 'usuario')
     public function register($data) {
-        $this->db->query('INSERT INTO usuarios (nombre, correo_electronico, contrasena) VALUES (:nombre, :email, :password)');
+        $this->db->query('INSERT INTO usuarios (nombre, correo_electronico, contrasena, rol) VALUES (:nombre, :email, :password, :rol)');
         // Bind values
         $this->db->bind(':nombre', $data['nombre']);
         $this->db->bind(':email', $data['email']);
         $this->db->bind(':password', $data['password']);
+        $this->db->bind(':rol', $data['rol'] ?? 'usuario');
 
         // Execute
         if ($this->db->execute()) {
@@ -21,6 +22,13 @@ class User {
         } else {
             return false;
         }
+    }
+
+    // Get user by ID
+    public function getUserById($id) {
+        $this->db->query('SELECT * FROM usuarios WHERE id = :id');
+        $this->db->bind(':id', $id);
+        return $this->db->single();
     }
 
     // Login User

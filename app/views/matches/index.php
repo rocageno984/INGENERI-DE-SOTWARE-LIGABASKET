@@ -4,7 +4,7 @@
 
 <div class="page-header">
     <h1><?php echo $data['title']; ?></h1>
-    <?php if(isLoggedIn()): ?>
+    <?php if(isAdmin()): ?>
         <a href="<?php echo URL_BASE; ?>matches/add" class="btn btn-primary">
             <i class="fas fa-plus"></i> Programar Partido
         </a>

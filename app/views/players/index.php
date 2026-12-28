@@ -4,7 +4,7 @@
 
 <div class="page-header">
     <h1><?php echo $data['title']; ?></h1>
-    <?php if(isLoggedIn()): ?>
+    <?php if(isAdmin()): ?>
         <a href="<?php echo URL_BASE; ?>players/add" class="btn btn-primary">
             <i class="fas fa-plus"></i> Nuevo Jugador
         </a>
@@ -21,7 +21,7 @@
                 <th>Equipo</th>
                 <th>Posición</th>
                 <th>N°</th>
-                <?php if(isLoggedIn()): ?>
+                <?php if(isAdmin()): ?>
                     <th>Acciones</th>
                 <?php endif; ?>
             </tr>
@@ -29,7 +29,7 @@
         <tbody>
             <?php if(empty($data['players'])): ?>
                 <tr>
-                    <td colspan="5" class="text-center">No hay jugadores registrados.</td>
+                    <td colspan="<?php echo isAdmin() ? '5' : '4'; ?>" class="text-center">No hay jugadores registrados.</td>
                 </tr>
             <?php else: ?>
                 <?php foreach($data['players'] as $player): ?>
@@ -45,7 +45,7 @@
                         <td><span class="badge"><?php echo $player->nombre_equipo; ?></span></td>
                         <td><?php echo $player->posicion; ?></td>
                         <td><span class="player-number"><?php echo $player->numero_camiseta; ?></span></td>
-                        <?php if(isLoggedIn()): ?>
+                        <?php if(isAdmin()): ?>
                             <td>
                                 <div class="action-buttons">
                                     <a href="<?php echo URL_BASE; ?>players/edit/<?php echo $player->id; ?>" class="btn-icon" title="Editar">

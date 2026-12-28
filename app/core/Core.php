@@ -31,8 +31,8 @@ class Core {
 
         // Check for second part of url
         if (isset($url[1])) {
-            // Check to see if method exists in controller
-            if (method_exists($this->currentController, $url[1])) {
+            // Check to see if public method exists in controller
+            if (is_callable([$this->currentController, $url[1]])) {
                 $this->currentMethod = $url[1];
                 // Unset 1 index
                 unset($url[1]);

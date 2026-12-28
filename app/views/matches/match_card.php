@@ -36,7 +36,7 @@
         </div>
     </div>
     
-    <?php if(isLoggedIn()): ?>
+    <?php if(isAdmin()): ?>
         <div class="match-footer">
             <a href="<?php echo URL_BASE; ?>matches/edit/<?php echo $match->id; ?>" class="btn-text">
                 <i class="fas fa-edit"></i> Editar

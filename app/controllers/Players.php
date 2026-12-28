@@ -22,9 +22,7 @@ class Players extends Controller {
     }
 
     public function add($team_id = null) {
-        if (!isLoggedIn()) {
-            redirect('users/login');
-        }
+        requireAdmin('players');
 
         if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             $_POST = filter_input_array(INPUT_POST, FILTER_SANITIZE_STRING);
@@ -73,9 +71,11 @@ class Players extends Controller {
         }
     }
 
-    public function edit($id) {
-        if (!isLoggedIn()) {
-            redirect('users/login');
+    public function edit($id = null) {
+        requireAdmin('players');
+
+        if (empty($id)) {
+            redirect('players');
         }
 
         if ($_SERVER['REQUEST_METHOD'] == 'POST') {
@@ -106,6 +106,10 @@ class Players extends Controller {
             }
         } else {
             $player = $this->playerModel->getPlayerById($id);
+            if (!$player) {
+                flash('player_message', 'Jugador no encontrado.', 'warning');
+                redirect('players');
+            }
             $teams = $this->teamModel->getTeams();
 
             $data = [
@@ -125,12 +129,10 @@ class Players extends Controller {
         }
     }
 
-    public function delete($id) {
-        if (!isLoggedIn()) {
-            redirect('users/login');
-        }
+    public function delete($id = null) {
+        requireAdmin('players');
 
-        if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+        if ($_SERVER['REQUEST_METHOD'] == 'POST' && !empty($id)) {
             if ($this->playerModel->deletePlayer($id)) {
                 flash('player_message', 'Jugador eliminado', 'danger');
                 redirect('players');

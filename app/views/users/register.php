@@ -5,7 +5,7 @@
 <div class="auth-container">
     <div class="auth-card">
         <h2><?php echo $data['title']; ?></h2>
-        <p>Únete a la liga y empieza a gestionar tu equipo.</p>
+        <p>Únete a la liga para seguir equipos, partidos y estadísticas.</p>
         
         <form action="<?php echo URL_BASE; ?>users/register" method="POST">
             <div class="form-group">

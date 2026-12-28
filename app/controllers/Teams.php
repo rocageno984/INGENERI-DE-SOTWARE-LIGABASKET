@@ -27,9 +27,7 @@ class Teams extends Controller {
     }
 
     public function add() {
-        if (!isLoggedIn()) {
-            redirect('users/login');
-        }
+        requireAdmin('teams');
 
         if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             $_POST = filter_input_array(INPUT_POST, FILTER_SANITIZE_STRING);
@@ -75,9 +73,11 @@ class Teams extends Controller {
         }
     }
 
-    public function edit($id) {
-        if (!isLoggedIn()) {
-            redirect('users/login');
+    public function edit($id = null) {
+        requireAdmin('teams');
+
+        if (empty($id)) {
+            redirect('teams');
         }
 
         if ($_SERVER['REQUEST_METHOD'] == 'POST') {
@@ -114,6 +114,10 @@ class Teams extends Controller {
         } else {
             // Get existing team
             $team = $this->teamModel->getTeamById($id);
+            if (!$team) {
+                flash('team_message', 'Equipo no encontrado.', 'warning');
+                redirect('teams');
+            }
 
             $data = [
                 'id' => $id,
@@ -129,12 +133,10 @@ class Teams extends Controller {
         }
     }
 
-    public function delete($id) {
-        if (!isLoggedIn()) {
-            redirect('users/login');
-        }
+    public function delete($id = null) {
+        requireAdmin('teams');
 
-        if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+        if ($_SERVER['REQUEST_METHOD'] == 'POST' && !empty($id)) {
             if ($this->teamModel->deleteTeam($id)) {
                 flash('team_message', 'Equipo eliminado');
                 redirect('teams');
