@@ -93,15 +93,16 @@ El controlador `Players.php` gestiona la relación 1:N (Un equipo tiene muchos j
 
 **Detalles Adicionales:** El controlador procesa los datos en bruto de la base de datos para transformarlos en una estructura de "Bracket" (llaves) que JavaScript pueda interpretar fácilmente. Calcula automáticamente quién avanza a la siguiente ronda basándose en los resultados de los partidos de play-off. Esta automatización reduce errores humanos y garantiza que la información mostrada sea siempre el reflejo fiel de la base de datos en tiempo real.
 
-## 11. Controlador de Usuarios: Seguridad y Hash
+## 11. Controlador de Usuarios: Seguridad, Hash y Roles
 
-`Users.php` implementa el flujo de autenticación:
+`Users.php` implementa el flujo de autenticación y autorización por roles:
 
-- **Registro:** Usa `password_hash($password, PASSWORD_DEFAULT)` para guardar la clave cifrada.
-- **Login:** Usa `password_verify($password, $user->password)` para validar al usuario.
-- **Sesión:** Almacena el `user_id` en `$_SESSION` para proteger las rutas administrativas.
+- **Registro:** Usa `password_hash($password, PASSWORD_DEFAULT)` para guardar la clave cifrada y asigna siempre el rol `'usuario'` desde el servidor.
+- **Login:** Usa `password_verify($password, $user->contrasena)` para validar al usuario y regenera el ID de sesión (`session_regenerate_id(true)`).
+- **Sesión y Roles:** Almacena `user_id`, `user_email`, `user_name` y `user_role` (`'admin'` o `'usuario'`) en `$_SESSION`.
+- **Protección de Rutas:** Los helpers `isAdmin()` y `requireAdmin()` en `app/helpers/session_helper.php` verifican el rol contra la base de datos y bloquean la creación, edición y eliminación de equipos, jugadores y partidos incluso mediante acceso directo por URL.
 
-**Detalles Adicionales:** Se implementan medidas de seguridad como la regeneración de IDs de sesión en el login para prevenir el secuestro de sesiones. El controlador también redirige automáticamente a los usuarios no autenticados cuando intentan acceder a rutas protegidas (como `/matches/add`). Las contraseñas nunca se almacenan en texto plano, lo que garantiza que incluso en caso de una filtración de base de datos, la información de los usuarios permanezca segura.
+**Detalles Adicionales:** Las rutas protegidas (`add`, `edit`, `delete` en `Teams`, `Players` y `Matches`) detienen inmediatamente la ejecución tras la redirección (`exit;` en `url_helper.php`), evitando que una petición directa `GET` o `POST` modifique datos sin privilegios de administrador. Las vistas muestran las acciones CRUD únicamente cuando `isAdmin()` es verdadero.
 
 ## 12. Modelo `Match`: Consultas con JOINs
 
@@ -233,9 +234,10 @@ Basquet
 |       +---teams           # Vistas para gestión de equipos
 |       \---users           # Formularios de login y registro
 |
-+---database                # Archivos de respaldo de la base de datos
++---database                # Archivos de respaldo y migraciones de la base de datos
 |       db.sql              # Estructura inicial de tablas
 |       cambios.sql         # Registro de modificaciones en el esquema
+|       issue_1_roles.sql   # Migración Issue #1: roles de usuario y cuenta admin
 |
 +---doc                     # Documentación técnica del proyecto
 |       practica_liga.md    # Este archivo de documentación maestra
@@ -254,5 +256,21 @@ Basquet
             main.js         # Interactividad principal y modales
             toast.js        # Sistema de notificaciones emergentes
 ```
+
+---
+
+## Registro de Cambios por Issue
+
+### Issue #1: Restringir la gestión de la liga al administrador
+- **Base de datos ([`database/issue_1_roles.sql`](../database/issue_1_roles.sql)):** agrega la columna `rol ENUM('admin', 'usuario') NOT NULL DEFAULT 'usuario'` a la tabla `usuarios` y asegura que `admin@liga.pe` tenga rol `admin` y hash `bcrypt` válido.
+- **Autenticación y autorización:**
+  - `app/models/User.php`: guarda el rol `'usuario'` en registros nuevos y añade `getUserById($id)` para verificar el rol actual en base de datos.
+  - `app/controllers/Users.php`: almacena `$_SESSION['user_role']`, regenera el ID de sesión en login, fija `'rol' => 'usuario'` en registro y privatiza `createUserSession()`.
+  - `app/helpers/session_helper.php`: incorpora `getUserRole()`, `isAdmin()` y `requireAdmin($redirectTo)` con verificación en BD y notificación flash de acceso denegado.
+  - `app/helpers/url_helper.php`: añade `exit;` en `redirect()` para cortar la ejecución tras redirigir.
+  - `app/core/Core.php`: valida métodos invocables con `is_callable()` para impedir el acceso por URL a métodos privados.
+- **Controladores y vistas protegidas:**
+  - `Teams.php`, `Players.php` y `Matches.php`: reemplazan la validación básica de sesión en `add`, `edit` y `delete` por `requireAdmin(...)`, impidiendo modificaciones incluso escribiendo la URL o enviando `POST` directo.
+  - `navbar.php`, `footer.php`, `teams/index.php`, `players/index.php`, `matches/index.php` y `matches/match_card.php`: muestran insignia de rol (`Admin` / `Usuario`), alertas globales de acceso denegado y restringen los botones CRUD solo al rol `admin` (manteniendo visible la consulta pública y la vista táctica).
 
 ---

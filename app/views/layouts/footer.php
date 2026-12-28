@@ -29,6 +29,8 @@
 </footer>
 </div> <!-- end app-container -->
 
+<?php flash('access_denied'); ?>
+<?php flash('auth_message'); ?>
 <script src="<?php echo URL_BASE; ?>js/main.js"></script>
 </body>
 </html>

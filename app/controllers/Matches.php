@@ -35,9 +35,7 @@ class Matches extends Controller {
     }
 
     public function add() {
-        if (!isLoggedIn()) {
-            redirect('users/login');
-        }
+        requireAdmin('matches');
 
         if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             $_POST = filter_input_array(INPUT_POST, FILTER_SANITIZE_STRING);
@@ -94,9 +92,11 @@ class Matches extends Controller {
         }
     }
 
-    public function edit($id) {
-        if (!isLoggedIn()) {
-            redirect('users/login');
+    public function edit($id = null) {
+        requireAdmin('matches');
+
+        if (empty($id)) {
+            redirect('matches');
         }
 
         if ($_SERVER['REQUEST_METHOD'] == 'POST') {
@@ -129,6 +129,10 @@ class Matches extends Controller {
             }
         } else {
             $match = $this->matchModel->getMatchById($id);
+            if (!$match) {
+                flash('match_message', 'Partido no encontrado.', 'warning');
+                redirect('matches');
+            }
             $teams = $this->teamModel->getTeams();
 
             $data = [
@@ -150,12 +154,10 @@ class Matches extends Controller {
         }
     }
 
-    public function delete($id) {
-        if (!isLoggedIn()) {
-            redirect('users/login');
-        }
+    public function delete($id = null) {
+        requireAdmin('matches');
 
-        if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+        if ($_SERVER['REQUEST_METHOD'] == 'POST' && !empty($id)) {
             if ($this->matchModel->deleteMatch($id)) {
                 flash('match_message', 'Partido eliminado', 'danger');
                 redirect('matches');

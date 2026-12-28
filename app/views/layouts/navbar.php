@@ -17,9 +17,16 @@
             <li><a href="<?php echo URL_BASE; ?>stats" class="<?php echo ($data['active'] ?? '') == 'stats' ? 'active' : ''; ?>"><i class="fas fa-chart-bar"></i> Estadísticas</a></li>
         </ul>
         <div class="navbar-actions">
-            <?php if(isset($_SESSION['user_id'])) : ?>
+            <?php if(isLoggedIn()) : ?>
                 <div class="user-menu">
-                    <span class="user-welcome">Hola, <strong><?php echo $_SESSION['user_name']; ?></strong></span>
+                    <span class="user-welcome">
+                        Hola, <strong><?php echo htmlspecialchars($_SESSION['user_name']); ?></strong>
+                        <?php if(isAdmin()) : ?>
+                            <span class="role-badge role-admin"><i class="fas fa-shield-alt"></i> Admin</span>
+                        <?php else : ?>
+                            <span class="role-badge role-user"><i class="fas fa-user"></i> Usuario</span>
+                        <?php endif; ?>
+                    </span>
                     <a href="<?php echo URL_BASE; ?>users/logout" class="btn btn-outline"><i class="fas fa-sign-out-alt"></i> Salir</a>
                 </div>
             <?php else : ?>
@@ -39,9 +46,33 @@
     .user-welcome {
         font-size: 0.9rem;
         color: var(--text-muted);
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
     }
     .user-welcome strong {
         color: var(--text);
+    }
+    .role-badge {
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        padding: 3px 8px;
+        border-radius: 999px;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+    .role-admin {
+        background: rgba(244, 121, 32, 0.18);
+        color: var(--primary);
+        border: 1px solid rgba(244, 121, 32, 0.4);
+    }
+    .role-user {
+        background: rgba(148, 163, 184, 0.15);
+        color: var(--text-muted);
+        border: 1px solid rgba(148, 163, 184, 0.25);
     }
 </style>
 

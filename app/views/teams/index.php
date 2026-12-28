@@ -4,7 +4,7 @@
 
 <div class="page-header">
     <h1><?php echo $data['title']; ?></h1>
-    <?php if(isLoggedIn()): ?>
+    <?php if(isAdmin()): ?>
         <a href="<?php echo URL_BASE; ?>teams/add" class="btn btn-primary">
             <i class="fas fa-plus"></i> Nuevo Equipo
         </a>
@@ -32,7 +32,7 @@
                 <div class="team-players-mini">
                     <div class="mini-header">
                         <h4>Plantel:</h4>
-                        <?php if(isLoggedIn()): ?>
+                        <?php if(isAdmin()): ?>
                             <a href="<?php echo URL_BASE; ?>players/add/<?php echo $team->id; ?>" class="btn-add-mini" title="Agregar jugador a este equipo">
                                 <i class="fas fa-plus"></i>
                             </a>
@@ -56,12 +56,12 @@
                     <?php endif; ?>
                 </div>
                 
-                <?php if(isLoggedIn()): ?>
-                    <div class="team-actions">
-                        <button type="button" class="btn-icon btn-tactic" title="Ver Táctica" 
-                                onclick='openTacticsModal(<?php echo json_encode($team->nombre); ?>, <?php echo json_encode($team->players); ?>)'>
-                            <i class="fas fa-chalkboard-teacher"></i>
-                        </button>
+                <div class="team-actions">
+                    <button type="button" class="btn-icon btn-tactic" title="Ver Táctica" 
+                            onclick='openTacticsModal(<?php echo json_encode($team->nombre); ?>, <?php echo json_encode($team->players); ?>)'>
+                        <i class="fas fa-chalkboard-teacher"></i>
+                    </button>
+                    <?php if(isAdmin()): ?>
                         <a href="<?php echo URL_BASE; ?>teams/edit/<?php echo $team->id; ?>" class="btn-icon" title="Editar">
                             <i class="fas fa-edit"></i>
                         </a>
@@ -70,8 +70,8 @@
                                 <i class="fas fa-trash"></i>
                             </button>
                         </form>
-                    </div>
-                <?php endif; ?>
+                    <?php endif; ?>
+                </div>
             </div>
         <?php endforeach; ?>
     <?php endif; ?>

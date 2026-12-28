@@ -71,10 +71,12 @@ class Users extends Controller {
         }
     }
 
-    public function createUserSession($user) {
+    private function createUserSession($user) {
+        session_regenerate_id(true);
         $_SESSION['user_id'] = $user->id;
         $_SESSION['user_email'] = $user->correo_electronico;
         $_SESSION['user_name'] = $user->nombre;
+        $_SESSION['user_role'] = $user->rol ?? 'usuario';
         redirect('home');
     }
 
@@ -82,6 +84,7 @@ class Users extends Controller {
         unset($_SESSION['user_id']);
         unset($_SESSION['user_email']);
         unset($_SESSION['user_name']);
+        unset($_SESSION['user_role']);
         session_destroy();
         redirect('users/login');
     }
@@ -99,6 +102,7 @@ class Users extends Controller {
                 'email' => trim($_POST['email']),
                 'password' => trim($_POST['password']),
                 'confirm_password' => trim($_POST['confirm_password']),
+                'rol' => 'usuario',
                 'title' => 'Crear Cuenta',
                 'errors' => []
             ];
