@@ -21,6 +21,8 @@
                 <th>Equipo</th>
                 <th>Posición</th>
                 <th>N°</th>
+                <th class="text-center">PTS</th>
+                <th class="text-center">PPP</th>
                 <?php if(isAdmin()): ?>
                     <th>Acciones</th>
                 <?php endif; ?>
@@ -29,7 +31,7 @@
         <tbody>
             <?php if(empty($data['players'])): ?>
                 <tr>
-                    <td colspan="<?php echo isAdmin() ? '5' : '4'; ?>" class="text-center">No hay jugadores registrados.</td>
+                    <td colspan="<?php echo isAdmin() ? '7' : '6'; ?>" class="text-center">No hay jugadores registrados.</td>
                 </tr>
             <?php else: ?>
                 <?php foreach($data['players'] as $player): ?>
@@ -38,13 +40,15 @@
                             <div class="player-info">
                                 <div class="player-avatar"><i class="fas fa-user"></i></div>
                                 <div>
-                                    <strong><?php echo $player->nombre . ' ' . $player->apellido; ?></strong>
+                                    <strong><?php echo htmlspecialchars($player->nombre . ' ' . $player->apellido); ?></strong>
                                 </div>
                             </div>
                         </td>
-                        <td><span class="badge"><?php echo $player->nombre_equipo; ?></span></td>
-                        <td><?php echo $player->posicion; ?></td>
-                        <td><span class="player-number"><?php echo $player->numero_camiseta; ?></span></td>
+                        <td><span class="badge"><?php echo htmlspecialchars($player->nombre_equipo); ?></span></td>
+                        <td><?php echo htmlspecialchars($player->posicion); ?></td>
+                        <td><span class="player-number"><?php echo (int)$player->numero_camiseta; ?></span></td>
+                        <td class="text-center"><span class="player-points"><?php echo (int)($player->total_puntos ?? 0); ?></span></td>
+                        <td class="text-center"><span class="player-avg"><?php echo number_format((float)($player->promedio_puntos ?? 0), 1); ?></span></td>
                         <?php if(isAdmin()): ?>
                             <td>
                                 <div class="action-buttons">
@@ -76,7 +80,7 @@
     .table-container {
         background: var(--surface);
         border-radius: var(--radius);
-        overflow: hidden;
+        overflow-x: auto;
         border: 1px solid rgba(255,255,255,0.05);
     }
     .data-table {
@@ -125,6 +129,19 @@
     .player-number {
         font-weight: 800;
         color: var(--primary);
+    }
+    .player-points {
+        font-weight: 800;
+        color: var(--primary);
+        background: rgba(244, 121, 32, 0.12);
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 0.85rem;
+    }
+    .player-avg {
+        font-weight: 600;
+        color: var(--text-muted);
+        font-size: 0.88rem;
     }
     .action-buttons {
         display: flex;

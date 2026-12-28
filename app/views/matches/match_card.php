@@ -36,8 +36,66 @@
         </div>
     </div>
     
+    <?php if(!empty($match->scorers)): ?>
+        <?php
+            $localScorers = [];
+            $visitorScorers = [];
+            $topMatchPoints = 0;
+            foreach ($match->scorers as $sc) {
+                if ((int)$sc->puntos > $topMatchPoints) {
+                    $topMatchPoints = (int)$sc->puntos;
+                }
+                if ((int)$sc->id_equipo === (int)$match->id_equipo_local) {
+                    $localScorers[] = $sc;
+                } else {
+                    $visitorScorers[] = $sc;
+                }
+            }
+        ?>
+        <div class="match-scorers">
+            <div class="scorers-title">
+                <i class="fas fa-basketball-ball"></i> Puntos por Jugador
+            </div>
+            <div class="scorers-columns">
+                <div class="scorers-col">
+                    <?php if(empty($localScorers)): ?>
+                        <span class="scorers-empty">Sin registro</span>
+                    <?php else: ?>
+                        <?php foreach($localScorers as $sc): ?>
+                            <div class="scorer-item <?php echo ((int)$sc->puntos === $topMatchPoints) ? 'top-scorer' : ''; ?>">
+                                <span class="scorer-name">
+                                    <span class="scorer-num">#<?php echo (int)$sc->numero_camiseta; ?></span>
+                                    <?php echo htmlspecialchars($sc->nombre . ' ' . $sc->apellido); ?>
+                                </span>
+                                <span class="scorer-pts"><?php echo (int)$sc->puntos; ?> pts</span>
+                            </div>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
+                </div>
+                <div class="scorers-col visitor">
+                    <?php if(empty($visitorScorers)): ?>
+                        <span class="scorers-empty">Sin registro</span>
+                    <?php else: ?>
+                        <?php foreach($visitorScorers as $sc): ?>
+                            <div class="scorer-item <?php echo ((int)$sc->puntos === $topMatchPoints) ? 'top-scorer' : ''; ?>">
+                                <span class="scorer-name">
+                                    <span class="scorer-num">#<?php echo (int)$sc->numero_camiseta; ?></span>
+                                    <?php echo htmlspecialchars($sc->nombre . ' ' . $sc->apellido); ?>
+                                </span>
+                                <span class="scorer-pts"><?php echo (int)$sc->puntos; ?> pts</span>
+                            </div>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
+                </div>
+            </div>
+        </div>
+    <?php endif; ?>
+
     <?php if(isAdmin()): ?>
         <div class="match-footer">
+            <a href="<?php echo URL_BASE; ?>matches/points/<?php echo $match->id; ?>" class="btn-text btn-points">
+                <i class="fas fa-basketball-ball"></i> Puntos
+            </a>
             <a href="<?php echo URL_BASE; ?>matches/edit/<?php echo $match->id; ?>" class="btn-text">
                 <i class="fas fa-edit"></i> Editar
             </a>
@@ -169,5 +227,69 @@
         transition: var(--transition);
     }
     .btn-text:hover { color: var(--primary); }
+    .btn-text.btn-points { color: var(--primary); font-weight: 600; }
+    .btn-text.btn-points:hover { color: var(--accent); }
     .btn-text.btn-danger:hover { color: var(--danger); }
+
+    .match-scorers {
+        margin-top: 16px;
+        padding-top: 14px;
+        border-top: 1px dashed rgba(255,255,255,0.08);
+    }
+    .scorers-title {
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: var(--text-muted);
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .scorers-title i { color: var(--primary); }
+    .scorers-columns {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+    }
+    .scorers-col {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+    .scorer-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.8rem;
+        background: rgba(255,255,255,0.025);
+        padding: 5px 9px;
+        border-radius: 6px;
+    }
+    .scorer-item.top-scorer {
+        border: 1px solid rgba(244, 121, 32, 0.35);
+        background: rgba(244, 121, 32, 0.08);
+    }
+    .scorer-name {
+        color: var(--text);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .scorer-num {
+        color: var(--text-muted);
+        font-weight: 700;
+        margin-right: 4px;
+    }
+    .scorer-pts {
+        font-weight: 800;
+        color: var(--primary);
+        flex-shrink: 0;
+    }
+    .scorers-empty {
+        font-size: 0.76rem;
+        color: var(--text-muted);
+        font-style: italic;
+    }
 </style>
