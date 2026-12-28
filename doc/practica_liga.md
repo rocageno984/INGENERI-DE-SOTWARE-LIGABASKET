@@ -140,11 +140,11 @@ Ubicadas en `app/views/layouts/`, permiten que el `header.php` (con el CSS) y el
 
 **Detalles Adicionales:** Se utiliza un sistema de "vistas anidadas" donde la página principal de cada sección se carga entre el header y el footer. Esto promueve el principio DRY (Don't Repeat Yourself), facilitando enormemente el mantenimiento del diseño global. Además, el `header.php` incluye de forma dinámica etiquetas meta para SEO y títulos de página personalizados, mejorando la visibilidad del sistema en buscadores.
 
-## 16. Vista de Calendario: Lógica de Pestañas y JS
+## 16. Vista de Calendario: Lógica de Pestañas, Navegación Mensual y JS
 
-En `matches/index.php`, se utiliza un sistema de **Pestañas (Tabs)** manejado por JavaScript. Permite alternar entre una vista de lista tradicional y un **Calendario Mensual** visual, donde cada día muestra los partidos programados con su hora y marcador.
+En `matches/index.php`, se utiliza un sistema de **Pestañas (Tabs)** manejado por JavaScript y sincronizado con la URL. Permite alternar entre próximos partidos, resultados pasados y un **Calendario Mensual interactivo** con navegación al mes anterior, mes siguiente (incluyendo transiciones entre años) y retorno rápido al mes actual (**Hoy**).
 
-**Detalles Adicionales:** El calendario se renderiza dinámicamente, calculando los días del mes actual y posicionando los partidos en sus respectivas celdas. Se utilizan clases CSS específicas para resaltar el "Día de Hoy". Esta funcionalidad proporciona una experiencia de usuario mucho más rica que una simple lista, permitiendo visualizar la carga de partidos de un vistazo y planificar la logística del torneo con mayor claridad.
+**Detalles Adicionales:** El calendario soporta tanto renderizado inicial desde PHP mediante parámetros `?tab=calendar_view&month=M&year=YYYY` como navegación instantánea en cliente sin recargar la página. Cada evento en el calendario permite abrir un modal de detalle rápido con enlace a la página de cada equipo y, para administradores, accesos directos a registrar puntos o editar el partido.
 
 ## 17. Vista de Play-offs: El Árbol Dinámico
 
@@ -297,5 +297,12 @@ Basquet
 - **Vistas e integración:**
   - `app/views/teams/show.php`: perfil completo del equipo en un solo lugar, incluyendo modal de táctica pública y accesos rápidos de administración solo para usuarios `admin`.
   - `app/views/teams/index.php`, `players/index.php`, `matches/match_card.php` y `stats/index.php`: convierten los nombres y tarjetas de equipos en enlaces directos a `/teams/show/{id}`.
+
+### Issue #4: Navegar por los meses del calendario
+- **Base de datos:** no requiere cambios en el esquema.
+- **Controlador (`app/controllers/Matches.php`):** `index()` acepta y valida parámetros opcionales `month` (1–12), `year` (2000–2100) y `tab` (`upcoming`, `past`, `calendar_view`) y entrega la lista completa de partidos para navegar libremente entre meses pasados y futuros.
+- **Vista (`app/views/matches/index.php`):**
+  - Agrega controles **Anterior**, **Hoy** y **Siguiente** con cambio automático de año (`Enero YYYY → Diciembre YYYY-1` y `Diciembre YYYY → Enero YYYY+1`), sincronización con la URL (`history.replaceState`) y compatibilidad progresiva mediante enlaces `href`.
+  - Muestra el conteo de partidos del mes visualizado, aviso de mes sin encuentros, leyenda unificada de los 4 estados (`Programado`, `En curso`, `Finalizado`, `Cancelado`) y modal rápido al hacer clic sobre cualquier partido en el calendario.
 
 ---
