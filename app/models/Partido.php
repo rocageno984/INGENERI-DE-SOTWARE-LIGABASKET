@@ -96,4 +96,18 @@ class Partido {
         $this->db->execute();
         return $this->db->rowCount();
     }
+
+    public function getMatchesByTeam($teamId) {
+        $this->db->query('SELECT p.*,
+                          t1.nombre as equipo_local,
+                          t2.nombre as equipo_visitante
+                          FROM partidos p
+                          JOIN equipos t1 ON p.id_equipo_local = t1.id
+                          JOIN equipos t2 ON p.id_equipo_visitante = t2.id
+                          WHERE p.id_equipo_local = :team_local OR p.id_equipo_visitante = :team_visitor
+                          ORDER BY p.fecha_partido DESC');
+        $this->db->bind(':team_local', (int)$teamId, PDO::PARAM_INT);
+        $this->db->bind(':team_visitor', (int)$teamId, PDO::PARAM_INT);
+        return $this->db->resultSet();
+    }
 }

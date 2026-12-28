@@ -26,6 +26,101 @@ class Teams extends Controller {
         $this->view('teams/index', $data);
     }
 
+    public function show($id = null) {
+        if (empty($id) || !ctype_digit((string)$id)) {
+            redirect('teams');
+        }
+
+        $team = $this->teamModel->getTeamById((int)$id);
+        if (!$team) {
+            flash('team_message', 'Equipo no encontrado.', 'warning');
+            redirect('teams');
+        }
+
+        $playerModel = $this->model('Player');
+        $matchModel = $this->model('Partido');
+        $playerStatsModel = $this->model('PlayerStats');
+
+        $players = $playerModel->getPlayersByTeam($team->id);
+
+        // Identify team's leading scorer (if any player has points)
+        $topScorerId = null;
+        $topScorerPoints = 0;
+        foreach ($players as $player) {
+            $pts = (int)($player->total_puntos ?? 0);
+            if ($pts > $topScorerPoints) {
+                $topScorerPoints = $pts;
+                $topScorerId = (int)$player->id;
+            }
+        }
+
+        // Retrieve team standing and league rank
+        $standings = $this->teamModel->getStandings();
+        $teamStanding = null;
+        $teamRank = null;
+        foreach ($standings as $idx => $row) {
+            if ((int)$row->id === (int)$team->id) {
+                $teamStanding = $row;
+                $teamRank = $idx + 1;
+                break;
+            }
+        }
+
+        // Retrieve team matches and attach player scorers
+        $allTeamMatches = $matchModel->getMatchesByTeam($team->id);
+        $scorersByMatch = $playerStatsModel->getScorersGroupedByMatches();
+
+        $upcomingMatches = [];
+        $resultsMatches = [];
+        $recentForm = [];
+
+        foreach ($allTeamMatches as $match) {
+            $match->scorers = $scorersByMatch[(int)$match->id] ?? [];
+            $status = strtolower($match->estado);
+
+            if ($status === 'finalizado' || $status === 'cancelado') {
+                $resultsMatches[] = $match;
+
+                if ($status === 'finalizado' && count($recentForm) < 5) {
+                    $isLocal = ((int)$match->id_equipo_local === (int)$team->id);
+                    $teamPts = $isLocal ? (int)$match->puntos_local : (int)$match->puntos_visitante;
+                    $oppPts = $isLocal ? (int)$match->puntos_visitante : (int)$match->puntos_local;
+                    $oppName = $isLocal ? $match->equipo_visitante : $match->equipo_local;
+
+                    $resultCode = 'E';
+                    if ($teamPts > $oppPts) {
+                        $resultCode = 'V';
+                    } elseif ($teamPts < $oppPts) {
+                        $resultCode = 'D';
+                    }
+
+                    $recentForm[] = (object)[
+                        'code' => $resultCode,
+                        'tooltip' => $teamPts . '-' . $oppPts . ' vs ' . $oppName
+                    ];
+                }
+            } else {
+                $upcomingMatches[] = $match;
+            }
+        }
+
+        $data = [
+            'title' => $team->nombre,
+            'team' => $team,
+            'players' => $players,
+            'topScorerId' => $topScorerId,
+            'standing' => $teamStanding,
+            'rank' => $teamRank,
+            'totalTeams' => count($standings),
+            'upcomingMatches' => array_reverse($upcomingMatches),
+            'resultsMatches' => $resultsMatches,
+            'recentForm' => array_reverse($recentForm),
+            'active' => 'teams'
+        ];
+
+        $this->view('teams/show', $data);
+    }
+
     public function add() {
         requireAdmin('teams');
 
